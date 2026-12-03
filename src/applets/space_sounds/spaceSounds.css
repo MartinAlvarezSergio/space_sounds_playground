@@ -1,0 +1,99 @@
+/* Sounds of space: signal groups in the controls, the time in the top bar, the story card and the quiz. */
+
+.space-sounds .ss-time {
+  padding: 0 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: rgba(240, 238, 234, 0.85);
+}
+
+.space-sounds .ss-group + .ss-group {
+  margin-top: 8px;
+}
+
+.space-sounds .ss-group-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(240, 238, 234, 0.55);
+}
+
+/* The story card sits under the readouts, in one column down the right. */
+.space-sounds .stage-readouts {
+  max-width: 272px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}
+
+.space-sounds .ss-card {
+  width: 250px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(240, 238, 234, 0.14);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(240, 238, 234, 0.86);
+}
+
+.space-sounds .ss-card p {
+  margin: 0 0 8px;
+}
+
+.space-sounds .ss-card canvas {
+  margin: 0 auto 8px;
+}
+
+.space-sounds .ss-card-lead {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.space-sounds .ss-card dl {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.space-sounds .ss-card dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(240, 238, 234, 0.55);
+}
+
+.space-sounds .ss-card dd {
+  margin: 0 0 6px;
+}
+
+.space-sounds .ss-quiz-text,
+.space-sounds .ss-quiz-score {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(240, 238, 234, 0.85);
+}
+
+.space-sounds .ss-quiz-score {
+  margin-top: 6px;
+  color: rgba(240, 238, 234, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.space-sounds .ss-quiz-verdict {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.space-sounds .ss-quiz-verdict.is-right {
+  color: #6fe39a;
+}
+
+.space-sounds .ss-quiz-verdict.is-wrong {
+  color: #ff9a7a;
+}
