@@ -1,6 +1,6 @@
 import { ARECIBO_BITS, ARECIBO_COLS, ARECIBO_PARTS, ARECIBO_ROWS } from "./arecibo";
 import { rowOfFrequency, type Search } from "./spectrogram";
-import { WOW_CHARS, WOW_VALUES } from "./signals";
+import { alongSight, GALAXY, hydrogenAt, lineOfSightVelocity, WOW_CHARS, WOW_VALUES } from "./signals";
 
 export const VIEW_W = 1280;
 export const VIEW_H = 720;
@@ -317,3 +317,81 @@ export function drawPulsar(ctx: CanvasRenderingContext2D, angle: number, flash: 
   ctx.fillText(slowed > 1 ? `Drawn ${slowed.toLocaleString("en-US")} times slower than it spins` : "Drawn at the real speed", cx, INSET_H - 6);
 }
 
+
+// ─── The hydrogen map ───────────────────────────────────────────────────────
+
+const MAP_KPC = 6.2; // pixels per kiloparsec
+const MAP_CX = INSET_W / 2;
+const MAP_CY = 100;
+let galaxyImage: HTMLCanvasElement | null = null;
+
+/** The model's hydrogen, seen from above, painted once. */
+function galaxyPicture(): HTMLCanvasElement {
+  if (galaxyImage) {
+    return galaxyImage;
+  }
+  const c = document.createElement("canvas");
+  c.width = INSET_W;
+  c.height = INSET_H;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    const img = ctx.createImageData(INSET_W, INSET_H);
+    for (let py = 0; py < INSET_H; py += 1) {
+      for (let px = 0; px < INSET_W; px += 1) {
+        const n = hydrogenAt((px - MAP_CX) / MAP_KPC, (py - MAP_CY) / MAP_KPC);
+        const a = Math.min(1, n / 2.2);
+        const p = (py * INSET_W + px) * 4;
+        img.data[p] = 120;
+        img.data[p + 1] = 170;
+        img.data[p + 2] = 255;
+        img.data[p + 3] = Math.round(150 * a);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  galaxyImage = c;
+  return c;
+}
+
+/** The Milky Way from above, the Sun, and the telescope's line of sight coloured by the gas's motion. */
+export function drawHydrogenMap(ctx: CanvasRenderingContext2D, lDeg: number): void {
+  ctx.clearRect(0, 0, INSET_W, INSET_H);
+  ctx.drawImage(galaxyPicture(), 0, 0, INSET_W, INSET_H);
+  const toPx = (p: { x: number; y: number }): [number, number] => [MAP_CX + p.x * MAP_KPC, MAP_CY + p.y * MAP_KPC];
+  // The galaxy turns; its centre.
+  ctx.fillStyle = "rgba(255, 220, 150, 0.9)";
+  ctx.beginPath();
+  ctx.arc(MAP_CX, MAP_CY, 3, 0, Math.PI * 2);
+  ctx.fill();
+  // The line of sight: blue where gas comes toward us (higher pitch), red where it moves away.
+  for (let d = 0.2; d < 24; d += 0.25) {
+    const p = alongSight(lDeg, d);
+    const [x, y] = toPx(p);
+    if (x < 0 || x > INSET_W || y < 0 || y > INSET_H - 26) {
+      break;
+    }
+    const v = lineOfSightVelocity(lDeg, d);
+    const t = Math.max(-1, Math.min(1, v / 120));
+    const n = hydrogenAt(p.x, p.y);
+    ctx.fillStyle = t >= 0 ? `rgba(255, ${Math.round(220 - 140 * t)}, ${Math.round(200 - 160 * t)}, 0.95)` : `rgba(${Math.round(220 + 140 * t)}, ${Math.round(220 + 30 * -t)}, 255, 0.95)`;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.2 + Math.min(2.2, n), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const [sx, sy] = toPx({ x: 0, y: GALAXY.sunR });
+  ctx.fillStyle = "#ffd36b";
+  ctx.beginPath();
+  ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = "500 11px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = INK;
+  ctx.fillText("Sun", sx + 7, sy + 1);
+  ctx.fillStyle = MUTED;
+  ctx.fillText("centre", MAP_CX + 6, MAP_CY);
+  ctx.textAlign = "center";
+  ctx.fillStyle = MUTED;
+  ctx.fillText("Blue: toward us (higher) · Red: away", INSET_W / 2, INSET_H - 18);
+  ctx.fillText(`Looking along longitude ${lDeg}°`, INSET_W / 2, INSET_H - 5);
+}

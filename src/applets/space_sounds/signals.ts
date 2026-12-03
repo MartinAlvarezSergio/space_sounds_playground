@@ -43,6 +43,10 @@ export type SoundOptions = {
   wowReal: boolean;
   /** Arecibo message 10 times faster than it was sent. */
   areciboFast: boolean;
+  /** Hydrogen line: galactic longitude the telescope points along (degrees; 0 = the galactic centre). */
+  longitude: number;
+  /** Hydrogen line: add an imagined alien beacon tuned to hydrogen's frequency. */
+  beacon: boolean;
 };
 
 export const DEFAULT_OPTIONS: SoundOptions = {
@@ -52,13 +56,15 @@ export const DEFAULT_OPTIONS: SoundOptions = {
   gwRaise: false,
   density: 0.1,
   wowReal: false,
+  longitude: 30,
+  beacon: false,
   areciboFast: true
 };
 
 type Text = string | ((o: SoundOptions) => string);
 export const textOf = (t: Text, o: SoundOptions): string => (typeof t === "string" ? t : t(o));
 
-export type OptionKey = "pulsar" | "dm" | "chirpMass" | "density" | "wowReal" | "areciboFast";
+export type OptionKey = "pulsar" | "dm" | "chirpMass" | "density" | "wowReal" | "areciboFast" | "longitude" | "beacon";
 
 export type SpaceSignal = {
   id: string;
@@ -221,6 +227,78 @@ export function frbDistanceGly(dm: number): number {
 export function plasmaFrequency(density: number): number {
   return 8980 * Math.sqrt(density);
 }
+
+// ─── Hydrogen across the Milky Way ──────────────────────────────────────────
+
+/**
+ * A simple rotating Milky Way: the Sun 8.5 kpc from the centre, every orbit moving at 220 km/s (a
+ * flat rotation curve), hydrogen from 3 to about 16 kpc, brighter in four spiral arms. Looking
+ * along longitude l, gas at distance R from the centre moves toward or away from us at
+ * v = 220 km/s × sin l × (8.5 / R − 1).
+ */
+export const GALAXY = { sunR: 8.5, speed: 220, armPitchDeg: 12, arms: 4 };
+/** Heard pitch of gas at rest, and hertz per km/s of motion (in reality 1 km/s shifts it by 4.7 kHz). */
+export const HI_PITCH = { rest: 1300, hzPerKms: 5 };
+
+/** Hydrogen density (arbitrary units) at a point in the disk; the Sun is at (0, sunR). */
+export function hydrogenAt(x: number, y: number): number {
+  const R = Math.hypot(x, y);
+  if (R < 3) {
+    return 0;
+  }
+  const disk = R < 14 ? 1 : Math.exp(-(R - 14) / 2.5);
+  const theta = Math.atan2(y, x);
+  const phase = GALAXY.arms * (theta - Math.log(R / GALAXY.sunR) / Math.tan((GALAXY.armPitchDeg * Math.PI) / 180));
+  return disk * (0.35 + 2.5 * (0.5 + 0.5 * Math.cos(phase)) ** 6);
+}
+
+/** Speed (km/s) toward (−) or away from (+) us of gas at distance d (kpc) along longitude l. */
+export function lineOfSightVelocity(lDeg: number, d: number): number {
+  const l = (lDeg * Math.PI) / 180;
+  const R = Math.hypot(d * Math.sin(l), GALAXY.sunR - d * Math.cos(l));
+  return GALAXY.speed * Math.sin(l) * (GALAXY.sunR / R - 1);
+}
+
+/** Point at distance d (kpc) from the Sun along longitude l, in disk coordinates. */
+export function alongSight(lDeg: number, d: number): { x: number; y: number } {
+  const l = (lDeg * Math.PI) / 180;
+  return { x: d * Math.sin(l), y: GALAXY.sunR - d * Math.cos(l) };
+}
+
+/**
+ * The hydrogen line seen along longitude l: emission in 5 km/s velocity bins from −250 to +250,
+ * summed along the line of sight and smoothed by the gas's own random motions (10 km/s).
+ */
+export function hydrogenProfile(lDeg: number): { v: number[]; w: number[] } {
+  const v: number[] = [];
+  for (let x = -250; x <= 250; x += 5) {
+    v.push(x);
+  }
+  const raw = new Array<number>(v.length).fill(0);
+  for (let d = 0.025; d < 25; d += 0.05) {
+    const p = alongSight(lDeg, d);
+    const n = hydrogenAt(p.x, p.y);
+    if (n > 0) {
+      const i = Math.round((lineOfSightVelocity(lDeg, d) + 250) / 5);
+      if (i >= 0 && i < v.length) {
+        raw[i] += n * 0.05;
+      }
+    }
+  }
+  const sigma = 10 / 5;
+  const w = raw.map((_, i) => {
+    let sum = 0;
+    for (let j = 0; j < raw.length; j += 1) {
+      sum += raw[j] * Math.exp(-0.5 * ((i - j) / sigma) ** 2);
+    }
+    return sum;
+  });
+  const max = Math.max(...w);
+  return { v, w: w.map((x) => x / max) };
+}
+
+/** The imagined beacon: a transmitter on a star moving at +40 km/s, tuned to hydrogen's frequency. */
+export const BEACON_VELOCITY = 40;
 
 // ─── The Wow! signal ────────────────────────────────────────────────────────
 
@@ -439,13 +517,13 @@ export const SIGNALS: SpaceSignal[] = [
           0,
           T,
           (t) => base * 2 ** (0.7 * Math.sin((2 * Math.PI * t) / p1 + ph) + 0.25 * Math.sin((2 * Math.PI * t) / p2)),
-          9,
+          (f) => Math.min(9, f / 100),
           (t) => 0.12 * level(t) ** 2
         );
       }
       for (const s of poissonTimes(rng, 0.6, 0.5, T - 1)) {
         const f0 = 600 + 700 * nextRandom(rng);
-        addBandNoise(out, rng, s, 0.7, (t) => f0 * 2 ** (t / 0.7), 9, (t) => 0.12 * bump(t, 0, 0.7));
+        addBandNoise(out, rng, s, 0.7, (t) => f0 * 2 ** (t / 0.7), (f) => Math.min(9, f / 100), (t) => 0.12 * bump(t, 0, 0.7));
       }
       return finish(out);
     }
@@ -513,25 +591,32 @@ export const SIGNALS: SpaceSignal[] = [
     group: "galaxy",
     kind: "natural",
     messenger: "radio",
-    where: "Hydrogen gas across the Milky Way",
+    where: (o) => `Hydrogen gas along galactic longitude ${o.longitude}°${o.longitude === 0 ? ", toward the centre" : o.longitude === 180 ? ", directly away from the centre" : ""}`,
     real: "1420.4 MHz (21 cm), Doppler-shifted by the gas's motion",
-    heard: "Shifted down to around 1 kHz; each hump is gas in a different spiral arm",
-    about:
-      "Hydrogen, the most common atom, gives out radio at 1420 MHz. That makes it a natural place to listen: Frank Drake tuned there in 1960, guessing aliens would too. But the line is not one sharp note. Gas in different spiral arms moves at different speeds, so Doppler shifts smear it into a few broad humps of hiss.",
-    synth(rng) {
-      const T = 10;
+    heard: (o) =>
+      `Gas at rest is heard at 1.3 kHz; every 1 km/s of motion shifts it 5 Hz (4.7 kHz in reality), higher for gas coming toward us.${o.beacon ? " The beacon is imagined." : ""}`,
+    about: (o) =>
+      "Hydrogen, the most common atom, gives out radio at 1420 MHz. That makes it a natural place to listen: Frank Drake tuned there in 1960, guessing aliens would too. But the line is not one sharp note: the gas is spread around a rotating galaxy, so Doppler shifts smear it into broad humps of hiss. Point the telescope around: toward the centre or directly away, the gas moves across our view and the line stays one hump. In between, gas at different distances moves at different speeds, and each spiral arm the sight line crosses adds its own hump. Radio astronomers mapped the Milky Way's arms, and its rotation, exactly this way." +
+      (o.beacon
+        ? " The sharp line is an imagined alien beacon tuned to hydrogen's frequency, on a star moving away from us at 40 km/s: it stands out because nature cannot make a note that narrow."
+        : ""),
+    options: ["longitude", "beacon"],
+    synth(rng, o) {
+      const T = 8;
       const out = makeBuffer(T);
       receiverHiss(out, rng, 0.08);
-      // Velocity (km/s), width (km/s), strength. Heard pitch 1300 Hz − 7 Hz per km/s.
-      const humps: [number, number, number][] = [
-        [0, 8, 1],
-        [-45, 12, 0.6],
-        [-95, 10, 0.35],
-        [30, 10, 0.3]
-      ];
-      for (const [v, w, a] of humps) {
-        const f = 1300 - 7 * v;
-        addBandNoise(out, rng, 0, T, () => f, f / (14 * w), () => 0.09 * a);
+      const { v, w } = hydrogenProfile(o.longitude);
+      // Each 10 km/s slice of the line is a band of hiss, as loud as the gas moving at that speed.
+      for (let i = 0; i < v.length; i += 2) {
+        const strength = (w[i] + (w[i + 1] ?? 0)) / 2;
+        if (strength < 0.02) {
+          continue;
+        }
+        const f = HI_PITCH.rest - HI_PITCH.hzPerKms * (v[i] + 2.5);
+        addBandNoise(out, rng, 0, T, () => f, f / (10 * HI_PITCH.hzPerKms), () => 0.035 * Math.sqrt(strength));
+      }
+      if (o.beacon) {
+        addTone(out, 0, T, () => HI_PITCH.rest - HI_PITCH.hzPerKms * BEACON_VELOCITY, () => 0.08);
       }
       return finish(out);
     }

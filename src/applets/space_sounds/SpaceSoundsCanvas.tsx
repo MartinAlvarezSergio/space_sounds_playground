@@ -17,7 +17,7 @@ import {
 } from "../../ui/stage/StageControls";
 import { ARECIBO_BITS, ARECIBO_BITS_PER_SECOND } from "./arecibo";
 import { SR } from "./dsp";
-import { drawArecibo, drawPulsar, drawWow, INSET_H, INSET_W, renderScene, VIEW_H, VIEW_W, waterfallCanvas } from "./render";
+import { drawArecibo, drawHydrogenMap, drawPulsar, drawWow, INSET_H, INSET_W, renderScene, VIEW_H, VIEW_W, waterfallCanvas } from "./render";
 import {
   DEFAULT_OPTIONS,
   frbDistanceGly,
@@ -67,6 +67,9 @@ const TIP = {
   density: "Electrons per cubic centimetre around Voyager 1. The pitch depends only on this.",
   wowReal: "Hear the Wow! signal over its real 72 seconds, as Big Ear did, instead of sped up to 12.",
   arecibo: "Send the message at the real 10 bits a second (168 seconds), or 10 times faster.",
+  longitude:
+    "Point the telescope around the Milky Way's disk. 0° looks toward the centre, 90° along the direction the Sun is moving, 180° straight away from the centre.",
+  beacon: "Add an imagined alien transmitter tuned to hydrogen's frequency, as SETI's pioneers hoped. Watch whether the search can find it on top of the hydrogen.",
   natural: "Made by nature: planets, stars, gas, black holes.",
   human: "Made by people: transmitters, machines, a microwave oven.",
   next: "Move on to the next mystery signal."
@@ -292,6 +295,8 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
         } else if (s.id === "arecibo") {
           const rate = ARECIBO_BITS_PER_SECOND * (o.areciboFast ? 10 : 1);
           drawArecibo(ictx, revealed > 0 && playhead === null ? ARECIBO_BITS.length : Math.max(0, (t - 0.6) * rate));
+        } else if (s.id === "hydrogen") {
+          drawHydrogenMap(ictx, o.longitude);
         } else if (s.id === "pulsar") {
           const P = PULSARS[o.pulsar].period;
           const slowed = P < 0.5 ? Math.ceil(0.8 / P) : 1;
@@ -430,6 +435,30 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
             onChange={(v) => setOption("density", v)}
           />
         );
+      } else if (k === "longitude") {
+        out.push(
+          <StageSlider
+            key={k}
+            label="Point the telescope (longitude)"
+            display={`${options.longitude}°`}
+            value={options.longitude}
+            min={0}
+            max={180}
+            step={15}
+            tip={TIP.longitude}
+            onChange={(v) => setOption("longitude", v)}
+          />,
+          <StagePills key="l-pills">
+            <StagePillButton label="Toward the centre" onClick={() => setOption("longitude", 0)} />
+            <StagePillButton label="Away from it" onClick={() => setOption("longitude", 180)} />
+          </StagePills>
+        );
+      } else if (k === "beacon") {
+        out.push(
+          <StagePills key={k}>
+            <StageToggle label="Add an imagined beacon" on={options.beacon} tip={TIP.beacon} onChange={(v) => setOption("beacon", v)} />
+          </StagePills>
+        );
       } else if (k === "wowReal") {
         out.push(
           <StagePills key={k}>
@@ -528,7 +557,7 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
             ? "None so far"
             : "Press play";
 
-  const hasPicture = signal.id === "wow" || signal.id === "arecibo" || signal.id === "pulsar";
+  const hasPicture = ["wow", "arecibo", "pulsar", "hydrogen"].includes(signal.id);
   const card = hidden ? (
     <div className="ss-card">
       <p className="ss-card-lead">Mystery signal</p>
@@ -579,6 +608,7 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
       <h4>Try</h4>
       <ul>
         <li>Play the TV carrier and then Jupiter. Which draws a thin line? Which one would SETI flag?</li>
+        <li>Hydrogen's 21 cm line: point the telescope around the galaxy. Where is the line one hump, and where does it split into several? Then add the imagined beacon. Can you hear it in the hiss, and does the search find it?</li>
         <li>Fast radio burst: add more electrons on the way. What happens to the sweep, and why does that tell us the distance?</li>
         <li>Black holes merging: slide from neutron stars to heavy black holes. Which chirps last longer, and which sound lower?</li>
         <li>Interstellar space: change the number of electrons. How does the pitch change?</li>
@@ -590,6 +620,7 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
         <li>Real SETI waterfalls resolve radio frequencies to about 1 Hz out of billions. Here the radio band is mapped onto pitches you can hear, which keeps the difference between a sharp note and a spread-out signal, but not the true widths.</li>
         <li>The search here is a simple version of SETI's: average half a second of the waterfall, then ask whether most of the power that stands out from the hiss sits within a few pitch steps of one or two peaks.</li>
         <li>The Sun's notes use its measured spacing and peak (135 and 3,090 microhertz). The pulsar periods, Ingenuity's 84.6 Hz, the plasma pitch (8.98 kHz × √density), the chirp (from the orbit's energy loss) and the 1/ν² sweep of the fast radio burst follow the real physics. Distances from a burst's dispersion are rough.</li>
+        <li>The hydrogen line comes from a simple Milky Way: the Sun 8.5 kiloparsecs (28,000 light-years) from the centre, everything orbiting at 220 km/s, and four idealised spiral arms. Real hydrogen spectra show the same patterns, only messier. The beacon is imagined.</li>
         <li>Saturn, the comet, Perseus and Jupiter are imitations of the released recordings and sonifications, not reconstructions of the data.</li>
       </ul>
     </>
