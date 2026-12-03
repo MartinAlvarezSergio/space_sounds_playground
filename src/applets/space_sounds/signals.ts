@@ -156,27 +156,27 @@ export const PULSARS: Record<PulsarId, { label: string; period: number; text: st
   b1919: {
     label: "B1919+21",
     period: 1.3373,
-    text: "The first pulsar ever found, by Jocelyn Bell in 1967. Its ticks were so regular that it was nicknamed LGM-1, for Little Green Men, until more were found and a spinning dead star explained them all."
+    text: "The first pulsar, found by Jocelyn Bell in 1967 and nicknamed LGM-1, for Little Green Men."
   },
   b0329: {
     label: "B0329+54",
     period: 0.7145,
-    text: "One of the brightest pulsars in the northern sky: 1.4 turns a second."
+    text: "One of the brightest in the northern sky."
   },
   vela: {
     label: "Vela",
     period: 0.0893,
-    text: "Left by a star that exploded about 11,000 years ago. 11 turns a second, so the ticks become a rattle."
+    text: "Left by a supernova about 11,000 years ago."
   },
   crab: {
     label: "Crab",
     period: 0.0337,
-    text: "Left by the supernova recorded by astronomers in China in 1054. 30 turns a second: a buzz."
+    text: "Left by the supernova seen from China in 1054."
   },
   j0437: {
     label: "J0437−4715",
     period: 0.005757,
-    text: "A millisecond pulsar, spun up by a companion star. 174 turns a second, so the ticks merge into a note, close to the F below middle C."
+    text: "A millisecond pulsar: its ticks merge into a note."
   }
 };
 
@@ -316,10 +316,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "radio",
     where: "Earth's magnetic field",
-    real: "Radio at 0.5–10 kHz: already the pitch of sound",
-    heard: "Played as is: a long wire and an amplifier turn it straight into sound",
-    about:
-      "Lightning on the far side of the world. Its radio crackle travels along Earth's magnetic field to the other hemisphere, and the high pitches arrive first, so each click stretches into a falling whistle. Some bounce back for a second, longer whistle.",
+    real: "Radio at 0.5–10 kHz",
+    heard: "As is: already the pitch of sound",
+    about: "Lightning's radio crackle runs along Earth's magnetic field to the far hemisphere. High pitches arrive first, so each click becomes a falling whistle.",
     synth(rng) {
       const T = 12;
       const out = makeBuffer(T);
@@ -352,10 +351,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "radio",
     where: "Earth's radiation belts",
-    real: "Radio at 0.5–5 kHz: already the pitch of sound",
-    heard: "Played as is, like whistlers",
-    about:
-      "Electrons trapped in Earth's radiation belts hand energy to radio waves as they spiral, in rising chirps. It is heard best around dawn and was named for sounding like birds. Spacecraft record it in space, and ground stations hear it too.",
+    real: "Radio at 0.5–5 kHz",
+    heard: "As is",
+    about: "Electrons in Earth's radiation belts sing in rising chirps, loudest around dawn.",
     synth(rng) {
       const T = 10;
       const out = makeBuffer(T);
@@ -383,10 +381,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "sound",
     where: "Inside the Sun",
-    real: "Sound waves near 3 millihertz: one wobble every 5 minutes",
-    heard: "Sped up 100,000 times: about two weeks of wobbling in 12 seconds",
-    about:
-      "The Sun's surface rises and falls in a slow 5-minute rhythm, driven by sound waves bouncing around inside it. Satellites measure it from the Doppler shift of sunlight. Each note is one way the whole Sun can ring, evenly spaced like a bell's, and their exact pitches tell us what the Sun is like deep inside.",
+    real: "About 3 millihertz",
+    heard: "Sped up 100,000×",
+    about: "Sound waves bouncing inside the Sun make its surface rise and fall every 5 minutes. Their notes reveal its insides.",
     synth(rng) {
       const T = 12;
       const out = makeBuffer(T);
@@ -416,10 +413,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "radio",
     where: "The Sun's outer atmosphere",
-    real: "Radio sweeping down from about 500 MHz to 1 MHz",
-    heard: "Shifted down into hearing range; the falling sweep is real",
-    about:
-      "Flares on the Sun fire beams of fast electrons outward. As each beam rushes through thinner and thinner gas, the gas rings at lower and lower radio frequencies, so each burst falls in pitch. Space-weather forecasters watch for them, because a big storm can disturb radio and GPS on Earth.",
+    real: "Radio, 500 MHz down to 1 MHz",
+    heard: "Shifted into hearing range",
+    about: "Electron beams from flares race out through thinning gas, which rings lower and lower: falling sweeps.",
     synth(rng) {
       const T = 10;
       const out = makeBuffer(T);
@@ -449,9 +445,8 @@ export const SIGNALS: SpaceSignal[] = [
     messenger: "radio",
     where: "Jupiter's auroras",
     real: "Radio near 20 MHz",
-    heard: "As a shortwave radio turns it into sound",
-    about:
-      "Jupiter's auroras broadcast radio far stronger than Earth's, often set off by its volcanic moon Io. On a shortwave radio near 20 MHz it sounds like waves on a beach, with the odd burst of popcorn. Amateur radio astronomers record it with simple wire antennas.",
+    heard: "As a shortwave radio plays it",
+    about: "Jupiter's auroras, often set off by its moon Io: waves on a beach, with bursts of popcorn.",
     synth(rng) {
       const T = 12;
       const out = makeBuffer(T);
@@ -497,10 +492,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "radio",
     where: "Saturn's auroras",
-    real: "Radio at about 100–400 kHz, recorded by Cassini",
-    heard: "Shifted down into hearing range and sped up",
-    about:
-      "Saturn's auroras broadcast radio too, in eerie rising and falling tones. Cassini recorded them for 13 years. Their rhythm follows the planet's spin, which is how astronomers tried to time a day on a world with no solid surface to watch.",
+    real: "Radio at 100–400 kHz",
+    heard: "Shifted down and sped up (an imitation)",
+    about: "Saturn's auroras broadcast eerie rising and falling tones, recorded by Cassini.",
     synth(rng) {
       const T = 12;
       const out = makeBuffer(T);
@@ -535,10 +529,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "magnetic",
     where: "Comet 67P/Churyumov–Gerasimenko",
-    real: "Magnetic-field wobbles at 40–50 millihertz",
-    heard: "Sped up 10,000 times",
-    about:
-      "In 2014 the Rosetta spacecraft's magnetometer found the comet's surroundings 'singing': gas boiling off the comet, struck by the solar wind, set the magnetic field wobbling. Nobody had expected it. This copy imitates the sped-up version the mission released.",
+    real: "Magnetic wobbles at 40–50 mHz",
+    heard: "Sped up 10,000× (an imitation)",
+    about: "Rosetta found comet 67P's magnetic field 'singing' as the solar wind hit its gas. Nobody expected it.",
     synth(rng) {
       const T = 10;
       const out = makeBuffer(T);
@@ -556,10 +549,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "sound",
     where: "Jezero crater, Mars",
-    real: "Sound in Mars's thin air, recorded by Perseverance's microphone",
-    heard: "Played as is: the only true sound here heard by a microphone on another world",
-    about:
-      "Air moving past a microphone on Mars. Its air is about 1% as thick as Earth's, so sounds are quieter, and high pitches fade over short distances: Mars is a muffled place. Perseverance also found that sound travels at two speeds there, high pitches a little faster than low ones.",
+    real: "Sound in air",
+    heard: "As is",
+    about: "Real sound in Mars's thin air, recorded by Perseverance. The thin air muffles everything.",
     synth(rng) {
       const T = 10;
       const out = makeBuffer(T);
@@ -576,9 +568,8 @@ export const SIGNALS: SpaceSignal[] = [
     messenger: "radio",
     where: "Most of the sky",
     real: "Radio at every frequency",
-    heard: "Noise sounds the same at any frequency: a receiver turns it into hiss",
-    about:
-      "What a radio telescope hears almost everywhere it points: electrons spiralling in the Milky Way's magnetic field, warm gas, and the receiver's own electronics. Every other radio signal has to rise out of this.",
+    heard: "Noise becomes hiss",
+    about: "What a radio telescope hears almost everywhere: the galaxy, warm gas and its own electronics. Every signal must rise above it.",
     synth(rng) {
       const out = makeBuffer(8);
       receiverHiss(out, rng, 1);
@@ -592,14 +583,11 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "radio",
     where: (o) => `Hydrogen gas along galactic longitude ${o.longitude}°${o.longitude === 0 ? ", toward the centre" : o.longitude === 180 ? ", directly away from the centre" : ""}`,
-    real: "1420.4 MHz (21 cm), Doppler-shifted by the gas's motion",
-    heard: (o) =>
-      `Gas at rest is heard at 1.3 kHz; every 1 km/s of motion shifts it 5 Hz (4.7 kHz in reality), higher for gas coming toward us.${o.beacon ? " The beacon is imagined." : ""}`,
+    real: "1420.4 MHz (21 cm)",
+    heard: "1 km/s of motion = 5 Hz; gas coming toward us is higher",
     about: (o) =>
-      "Hydrogen, the most common atom, gives out radio at 1420 MHz. That makes it a natural place to listen: Frank Drake tuned there in 1960, guessing aliens would too. But the line is not one sharp note: the gas is spread around a rotating galaxy, so Doppler shifts smear it into broad humps of hiss. Point the telescope around: toward the centre or directly away, the gas moves across our view and the line stays one hump. In between, gas at different distances moves at different speeds, and each spiral arm the sight line crosses adds its own hump. Radio astronomers mapped the Milky Way's arms, and its rotation, exactly this way." +
-      (o.beacon
-        ? " The sharp line is an imagined alien beacon tuned to hydrogen's frequency, on a star moving away from us at 40 km/s: it stands out because nature cannot make a note that narrow."
-        : ""),
+      "Hydrogen gives out radio at 1420 MHz, so Drake listened there in 1960. The galaxy's rotation smears the line into humps: point the telescope to change them." +
+      (o.beacon ? " The sharp line is an imagined beacon." : ""),
     options: ["longitude", "beacon"],
     synth(rng, o) {
       const T = 8;
@@ -629,8 +617,8 @@ export const SIGNALS: SpaceSignal[] = [
     messenger: "radio",
     where: (o) => `${PULSARS[o.pulsar].label}, a dead star in our galaxy`,
     real: (o) => `Radio pulses, ${(1 / PULSARS[o.pulsar].period).toFixed(PULSARS[o.pulsar].period > 0.2 ? 2 : 0)} a second`,
-    heard: "Each pulse becomes a tick, at the real rate",
-    about: (o) => `A spinning dead star sweeps a radio beam past us like a lighthouse, once a turn. ${PULSARS[o.pulsar].text}`,
+    heard: "Each pulse is a tick, at the real rate",
+    about: (o) => `A spinning dead star sweeps a radio beam past us once a turn. ${PULSARS[o.pulsar].text}`,
     options: ["pulsar"],
     synth(rng, o) {
       const T = 10;
@@ -653,10 +641,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "radio",
     where: "Around Voyager 1, beyond the Sun's bubble",
-    real: (o) => `Plasma waves at ${(plasmaFrequency(o.density) / 1000).toFixed(1)} kHz: already the pitch of sound`,
-    heard: "Played as is: the real pitch",
-    about:
-      "Voyager 1 left the Sun's bubble in 2012. Its antennas pick up the electrons of interstellar space ringing at their natural frequency, which depends only on how crowded they are: about 0.1 per cubic centimetre gives a faint note near 3 kHz. Now and then a shock from the Sun sets them ringing loudly, and the pitch rises as the gas is squeezed.",
+    real: (o) => `Plasma waves at ${(plasmaFrequency(o.density) / 1000).toFixed(1)} kHz`,
+    heard: "As is",
+    about: "Voyager 1 hears the electrons of interstellar space ringing, at a pitch set only by how crowded they are.",
     options: ["density"],
     synth(rng, o) {
       const T = 12;
@@ -677,10 +664,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "radio",
     where: (o) => `A galaxy roughly ${frbDistanceGly(o.dm).toFixed(1)} billion light-years away`,
-    real: "A flash a few thousandths of a second long, at 400–1500 MHz",
-    heard: "Frequencies mapped onto pitches; the sweep is sped up about 7 times, but its shape is real",
-    about:
-      "A flash of radio from another galaxy, over in a few milliseconds. On the way, electrons in the space between galaxies hold back the lower frequencies, so the high ones arrive first and the burst sweeps downward. The farther it has travelled, the more electrons, and the longer the sweep: astronomers use it to measure the distance.",
+    real: "Radio at 400–1500 MHz",
+    heard: "Sped up about 7×; the shape is real",
+    about: "A millisecond flash from another galaxy. Electrons on the way hold back the low frequencies, so it sweeps down: the longer the sweep, the farther away.",
     options: ["dm"],
     synth(rng, o) {
       const sweep = frbSweepSeconds(o.dm);
@@ -700,10 +686,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "gravity",
     where: (o) => (o.chirpMass < 3 ? "Two neutron stars spiralling together" : "Two black holes spiralling together"),
-    real: (o) => `Ripples in space, rising from 30 Hz to about ${Math.round(mergerFrequency(o.chirpMass))} Hz: already the pitch of sound`,
-    heard: (o) => (o.gwRaise ? "Raised two octaves so small speakers can play it" : "Played as is: the real pitch"),
-    about:
-      "Not radio and not sound: ripples in space itself, measured by LIGO's detectors as a stretch far smaller than a proton. As two black holes (or neutron stars) spiral together they orbit faster and faster, so the wave rises in a 'chirp' and stops when they merge. Heavier pairs merge sooner and lower. GW150914, the first ever detected in 2015, had a chirp mass of about 28 Suns.",
+    real: (o) => `Gravitational waves, 30 to ${Math.round(mergerFrequency(o.chirpMass))} Hz`,
+    heard: (o) => (o.gwRaise ? "Two octaves up" : "As is"),
+    about: "Ripples in space from two black holes (or neutron stars) spiralling together, caught by LIGO. The chirp rises until they merge.",
     options: ["chirpMass"],
     synth(rng, o) {
       const mc = o.chirpMass;
@@ -735,10 +720,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "sound",
     where: "The Perseus galaxy cluster, 240 million light-years away",
-    real: "Sound waves in hot gas: one wave every 10 million years or so",
-    heard: "Raised 57 to 58 octaves (about 10¹⁷ times), as NASA did; this copy imitates their version",
-    about:
-      "Space is not completely empty around galaxy clusters: it is filled with thin, hot gas, and sound can travel through it. The giant black hole at the centre of Perseus sends out pressure waves that Chandra's X-ray images show as ripples. The note is about 57 octaves below middle C.",
+    real: "One wave every ~10 million years",
+    heard: "Raised 57 octaves (an imitation of NASA's)",
+    about: "A giant black hole sends sound waves through a galaxy cluster's hot gas, 57 octaves below middle C.",
     synth(rng) {
       const T = 12;
       const out = makeBuffer(T);
@@ -764,10 +748,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "natural",
     messenger: "radio",
     where: "Every direction at once",
-    real: "Microwaves, strongest near 160 GHz",
-    heard: "Noise sounds the same at any frequency: it becomes hiss",
-    about:
-      "Light left over from when the Universe was 380,000 years old, stretched into microwaves by its expansion, and arriving evenly from every direction. In 1964 Arno Penzias and Robert Wilson heard this hiss in their antenna and first blamed pigeon droppings. On an old analogue TV tuned between channels, about 1% of the snow was this.",
+    real: "Microwaves, peaking near 160 GHz",
+    heard: "Noise becomes hiss",
+    about: "The Big Bang's leftover light, now microwaves arriving from every direction: about 1% of an old TV's snow.",
     synth(rng) {
       const out = makeBuffer(8);
       addNoise(out, rng, 1);
@@ -782,10 +765,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "human",
     messenger: "radio",
     where: "Television transmitters",
-    real: "One sharp frequency, in the hundreds of MHz",
-    heard: "Tuned down to a pitch you can hear; the slow drift is exaggerated",
-    about:
-      "A TV station puts much of its power into one exact frequency. Nothing natural that we know of makes a note this narrow, which is why SETI searches for exactly this. The slow drift is the Doppler shift from Earth turning.",
+    real: "One sharp frequency",
+    heard: "Tuned down; drift exaggerated",
+    about: "A TV station packs its power into one exact frequency. Nature makes nothing this sharp, so SETI looks for exactly this.",
     synth(rng) {
       const T = 8;
       const out = makeBuffer(T);
@@ -801,10 +783,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "human",
     messenger: "radio",
     where: "Voyager 1, about 25 billion km away",
-    real: "8.4 GHz, from a transmitter of about 20 watts",
-    heard: "Tuned down to a pitch you can hear",
-    about:
-      "The most distant human transmitter, as a SETI telescope sees it: Breakthrough Listen used it to test its search, and picked it out easily with the Green Bank Telescope. It is no stronger than a light bulb, and buried in hiss, but all its power sits in one sharp note, drifting slowly as Earth turns. That is what makes it stand out.",
+    real: "8.4 GHz",
+    heard: "Tuned down",
+    about: "The farthest human transmitter: about 20 watts, 25 billion km away, and still easy to spot because it is one sharp note.",
     synth(rng) {
       const T = 10;
       const out = makeBuffer(T);
@@ -820,11 +801,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "human",
     messenger: "radio",
     where: "Sent from Arecibo, Puerto Rico, toward the star cluster M13",
-    real: "2380 MHz, flipping between two frequencies 10 Hz apart",
-    heard: (o) =>
-      `The two frequencies tuned down and spread apart, at ${o.areciboFast ? "10 times the real speed" : "the real speed: 10 bits a second, 168 seconds"}`,
-    about:
-      "On 16 November 1974 the Arecibo telescope sent 1,679 bits toward M13, 25,000 light-years away. 1,679 is 23 × 73, so a receiver could only arrange it one way: as a picture. It shows the numbers 1 to 10, the atoms of life, DNA, a human, the Solar System and the telescope itself. It was more a demonstration than a real attempt at contact.",
+    real: "2380 MHz, two tones 10 Hz apart",
+    heard: (o) => (o.areciboFast ? "Two tones, at 10× the real speed" : "Two tones, at the real speed"),
+    about: "In 1974 Arecibo beamed 1,679 bits toward the star cluster M13. 1,679 = 23 × 73, so the bits make only one picture.",
     options: ["areciboFast"],
     synth(rng, o) {
       const rate = ARECIBO_BITS_PER_SECOND * (o.areciboFast ? 10 : 1);
@@ -844,10 +823,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "human",
     messenger: "sound",
     where: "Ingenuity, flying about 80 metres from Perseverance",
-    real: "Sound in Mars's air: two rotors spinning 2,537 times a minute",
-    heard: "Played as is",
-    about:
-      "In 2021 Perseverance's microphone recorded Ingenuity, the first aircraft to fly on another world. Its blades pass 84 times a second, a low hum just audible over the Martian wind. Its blades spin about five times faster than a helicopter's on Earth, because the air is so thin.",
+    real: "Sound in Mars's air",
+    heard: "As is",
+    about: "The first helicopter on another world, heard by Perseverance: its blades hum 84 times a second.",
     synth(rng) {
       const T = 10;
       const out = makeBuffer(T);
@@ -865,10 +843,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "human",
     messenger: "radio",
     where: "The kitchen at Parkes Observatory, Australia",
-    real: "Radio near 1.4 GHz, sweeping downward",
-    heard: "Slowed and shifted like the fast radio burst",
-    about:
-      "The staff microwave oven, opened before its timer finished. Its sweep looked enough like a fast radio burst to puzzle astronomers for 17 years, until it was traced in 2015. The buzz is the oven switching on and off with the mains power.",
+    real: "Radio near 1.4 GHz",
+    heard: "Like the fast radio burst",
+    about: "The observatory's microwave oven, opened early. It fooled astronomers for 17 years.",
     quizNote: "It sweeps down like a fast radio burst, but it was a microwave oven.",
     synth(rng) {
       const T = 5;
@@ -887,10 +864,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "human",
     messenger: "radio",
     where: "Seemed to come from Proxima Centauri, the nearest star",
-    real: "982.002 MHz: one sharp note, slowly drifting up",
-    heard: "Tuned down to a pitch you can hear",
-    about:
-      "Breakthrough Listen Candidate 1: a narrow, drifting note in 2019 data from Parkes, apparently only when the telescope pointed at Proxima Centauri. It looked just like a transmitter. Careful checks, published in 2021, showed it was interference from human electronics on Earth. SETI's biggest job is ruling out ourselves.",
+    real: "982 MHz",
+    heard: "Tuned down",
+    about: "A sharp, drifting note that seemed to come from Proxima Centauri in 2019. It was interference from our own electronics.",
     quizNote: "It looked like an alien transmitter, but it was interference from electronics on Earth.",
     synth(rng) {
       const T = 10;
@@ -907,11 +883,9 @@ export const SIGNALS: SpaceSignal[] = [
     kind: "unknown",
     messenger: "radio",
     where: "The constellation Sagittarius; never heard again",
-    real: "Near 1420 MHz, hydrogen's frequency, in one narrow channel",
-    heard: (o) =>
-      `Big Ear recorded only how strong it was, so the pitch is invented. The loudness follows the printout, ${o.wowReal ? "at the real 72 seconds" : "sped up to 12 seconds"}.`,
-    about:
-      "Ohio State's Big Ear telescope, 15 August 1977. A narrow signal rose and fell over 72 seconds, exactly as a source in the sky would drift through the telescope's beam as Earth turned. Jerry Ehman circled it on the printout and wrote 'Wow!'. It has never been heard again, despite many searches, so nobody knows what it was.",
+    real: "Near 1420 MHz",
+    heard: (o) => (o.wowReal ? "Pitch invented; loudness follows the printout" : "Pitch invented; loudness follows the printout, 6× faster"),
+    about: "Big Ear, 1977: a narrow signal rose and fell over 72 seconds, just as a source in the sky would. Never heard again.",
     options: ["wowReal"],
     synth(rng, o) {
       const T = o.wowReal ? 72 : 12;

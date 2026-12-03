@@ -392,6 +392,5 @@ export function drawHydrogenMap(ctx: CanvasRenderingContext2D, lDeg: number): vo
   ctx.fillText("centre", MAP_CX + 6, MAP_CY);
   ctx.textAlign = "center";
   ctx.fillStyle = MUTED;
-  ctx.fillText("Blue: toward us (higher) · Red: away", INSET_W / 2, INSET_H - 18);
-  ctx.fillText(`Looking along longitude ${lDeg}°`, INSET_W / 2, INSET_H - 5);
+  ctx.fillText("Blue: toward us (higher) · Red: away", INSET_W / 2, INSET_H - 6);
 }

@@ -58,7 +58,6 @@ const TIP = {
   messenger: "What carries the signal to us. Only radio signals go through SETI's search for sharp notes.",
   search:
     "SETI's test: is the signal's power packed into one sharp note? Transmitters do that; nature spreads its signals out.",
-  length: "How long this version plays.",
   pulsar: "Five real pulsars, from the first ever found to a millisecond pulsar. The tick rates are the real ones.",
   dm: "How many electrons the burst passed on its way. More electrons, a longer sweep: astronomers use it to estimate the distance.",
   chirp:
@@ -267,13 +266,13 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
         renderScene(ctx, {
           title: h ? "Mystery signal" : s.name,
           titleColour: h ? "#f0eeea" : KIND_COLOUR[s.kind],
-          subtitle: h ? "Natural, or made by people? Listen, and watch the waterfall and the search." : textOf(s.where, o),
+          subtitle: h ? "Natural, or made by people?" : textOf(s.where, o),
           waterfall: p.waterfall,
           duration: p.duration,
           playhead,
           revealed,
           search: s.messenger === "radio" ? p.search : null,
-          searchNote: s.messenger === "radio" ? null : `Not radio (${MESSENGER_LABEL[s.messenger].toLowerCase()}): SETI's radio search does not apply`,
+          searchNote: s.messenger === "radio" ? null : "Not radio: no SETI search",
           hint: revealed === 0 && playhead === null ? "Press play to listen" : null
         });
       }
@@ -560,17 +559,16 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
   const hasPicture = ["wow", "arecibo", "pulsar", "hydrogen"].includes(signal.id);
   const card = hidden ? (
     <div className="ss-card">
-      <p className="ss-card-lead">Mystery signal</p>
-      <p>Is the power in one sharp note, or spread out? Does it sweep, tick or hiss? Then choose on the left.</p>
+      <p>One sharp note, or spread out? Then choose on the left.</p>
     </div>
   ) : quizDone ? null : (
     <div className="ss-card">
       {hasPicture && <canvas ref={insetRef} style={{ width: INSET_W, height: INSET_H }} role="img" aria-label={`${signal.name}: picture`} />}
       <p>{textOf(signal.about, options)}</p>
       <dl>
-        <dt>The real signal</dt>
+        <dt>Real</dt>
         <dd>{textOf(signal.real, options)}</dd>
-        <dt>What you hear</dt>
+        <dt>You hear</dt>
         <dd>{textOf(signal.heard, options)}</dd>
       </dl>
     </div>
@@ -585,43 +583,35 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
       />
       <StageReadout label="Carried by" value={MESSENGER_LABEL[signal.messenger]} tip={TIP.messenger} />
       <StageReadout label="Sharp-note search" value={searchText} valueColor={narrowFound ? "#ffb347" : undefined} tip={TIP.search} />
-      <StageReadout label="Length" value={fmtSeconds(prepared.duration)} tip={TIP.length} />
       {card}
     </>
   );
 
   const info = (
     <>
-      <h4>What you are seeing</h4>
+      <h4>What you see</h4>
       <ul>
-        <li>The big picture is a waterfall, like the ones radio astronomers and SETI searches watch: time runs left to right, pitch goes up the screen, and brighter means louder. It draws itself as the sound plays.</li>
-        <li>A hiss fills it with a smear. A single pure note draws one thin line. A sweep draws a slanted or curved line; a tick draws a thin vertical stripe.</li>
-        <li>Under it, SETI's search for sharp notes. Orange marks the moments when most of the power sits in one or two very sharp notes.</li>
+        <li>A waterfall: time to the right, pitch up, brighter is louder. Hiss is a smear; a pure note is a thin line.</li>
+        <li>The strip below is SETI's search: orange where one sharp note holds the power.</li>
       </ul>
-      <h4>Why SETI hunts for sharp notes</h4>
+      <h4>Why sharp notes?</h4>
       <ul>
-        <li>Nature makes radio with huge numbers of particles at once, each moving at its own speed, so their frequencies spread out: hiss, humps, sweeps and ticks.</li>
-        <li>A transmitter is one oscillator putting its power into one exact frequency. No natural source we know of makes a radio note anywhere near that narrow, so a sharp note is a sign of technology.</li>
-        <li>But the test only says "not natural". The peryton and BLC1 show the hard part: most candidates turn out to be our own machines.</li>
-        <li>Hydrogen's 21 cm line is a natural place to listen. The Wow! signal was narrow and near it, which is why it is still discussed.</li>
+        <li>Nature's radio comes from countless particles moving at different speeds, so it spreads out. A transmitter puts its power into one exact frequency.</li>
+        <li>But a sharp note only says "not natural": the peryton and BLC1 were our own machines.</li>
       </ul>
       <h4>Try</h4>
       <ul>
-        <li>Play the TV carrier and then Jupiter. Which draws a thin line? Which one would SETI flag?</li>
-        <li>Hydrogen's 21 cm line: point the telescope around the galaxy. Where is the line one hump, and where does it split into several? Then add the imagined beacon. Can you hear it in the hiss, and does the search find it?</li>
-        <li>Fast radio burst: add more electrons on the way. What happens to the sweep, and why does that tell us the distance?</li>
-        <li>Black holes merging: slide from neutron stars to heavy black holes. Which chirps last longer, and which sound lower?</li>
-        <li>Interstellar space: change the number of electrons. How does the pitch change?</li>
-        <li>Switch to "Natural or made by people?" and test yourself. Which signals fooled you, and why?</li>
+        <li>TV carrier, then Jupiter: which would SETI flag?</li>
+        <li>Hydrogen: point the telescope around, then add the beacon.</li>
+        <li>Fast radio burst: more electrons on the way.</li>
+        <li>Black holes: neutron stars versus heavy black holes.</li>
+        <li>Then the quiz: natural, or made by people?</li>
       </ul>
-      <h4>How the sounds are made</h4>
+      <h4>Simplified</h4>
       <ul>
-        <li>Every sound is computed in your browser to follow the physics of the real signal; none is a recording. Some, like whistlers, chorus, Voyager's plasma waves, black-hole chirps and pulsar ticks, are already at the pitch of sound and are played as they are. Others are shifted or sped up, and each card says how.</li>
-        <li>Real SETI waterfalls resolve radio frequencies to about 1 Hz out of billions. Here the radio band is mapped onto pitches you can hear, which keeps the difference between a sharp note and a spread-out signal, but not the true widths.</li>
-        <li>The search here is a simple version of SETI's: average half a second of the waterfall, then ask whether most of the power that stands out from the hiss sits within a few pitch steps of one or two peaks.</li>
-        <li>The Sun's notes use its measured spacing and peak (135 and 3,090 microhertz). The pulsar periods, Ingenuity's 84.6 Hz, the plasma pitch (8.98 kHz × √density), the chirp (from the orbit's energy loss) and the 1/ν² sweep of the fast radio burst follow the real physics. Distances from a burst's dispersion are rough.</li>
-        <li>The hydrogen line comes from a simple Milky Way: the Sun 8.5 kiloparsecs (28,000 light-years) from the centre, everything orbiting at 220 km/s, and four idealised spiral arms. Real hydrogen spectra show the same patterns, only messier. The beacon is imagined.</li>
-        <li>Saturn, the comet, Perseus and Jupiter are imitations of the released recordings and sonifications, not reconstructions of the data.</li>
+        <li>Every sound is computed to follow the real physics; none is a recording. Each card says how it was made audible.</li>
+        <li>Radio frequencies are mapped onto pitches, keeping sharp versus spread out, not the true widths.</li>
+        <li>The hydrogen galaxy is a simple model; the beacon is imagined. Saturn, the comet, Perseus and Jupiter imitate released sonifications.</li>
       </ul>
     </>
   );
