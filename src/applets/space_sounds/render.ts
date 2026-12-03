@@ -284,39 +284,78 @@ export function drawArecibo(ctx: CanvasRenderingContext2D, received: number): vo
   ctx.fillText(`${n.toLocaleString("en-US")} of 1,679 bits`, INSET_W - 6, INSET_H - 6);
 }
 
-/** A pulsar's beam sweeping round, slowed down for the fast ones so it can be seen. */
-export function drawPulsar(ctx: CanvasRenderingContext2D, angle: number, flash: number, slowed: number): void {
+/**
+ * A pulsar seen side on: it spins about the vertical axis, while its two beams come out along a
+ * tilted magnetic axis and sweep round in cones. We sit in the direction the upper beam passes
+ * once a turn, so we see one flash (one tick) per turn; the lower beam never points our way.
+ * `phase` is the fraction of a turn since the upper beam last pointed at us.
+ */
+export function drawPulsar(ctx: CanvasRenderingContext2D, phase: number, flash: number, slowed: number): void {
   ctx.clearRect(0, 0, INSET_W, INSET_H);
-  const cx = INSET_W / 2;
-  const cy = INSET_H / 2 - 6;
-  for (const sign of [1, -1]) {
-    const a = angle + (sign < 0 ? Math.PI : 0);
-    const g = ctx.createLinearGradient(cx, cy, cx + Math.cos(a) * 110, cy + Math.sin(a) * 110);
-    g.addColorStop(0, "rgba(140, 200, 255, 0.55)");
+  const cx = INSET_W / 2 - 20;
+  const cy = INSET_H / 2 - 4;
+  const tilt = Math.PI / 4; // magnetic axis 45° from the spin axis
+  const len = 95;
+  // Spin axis.
+  ctx.strokeStyle = "rgba(240, 238, 234, 0.3)";
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 100);
+  ctx.lineTo(cx, cy + 100);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Us: in the direction the upper beam points at phase 0.
+  const ex = cx + Math.sin(tilt) * (len + 12);
+  const ey = cy - Math.cos(tilt) * (len + 12);
+  const phi = 2 * Math.PI * phase;
+  const beams: { x: number; y: number; z: number }[] = [
+    { x: Math.sin(tilt) * Math.cos(phi), y: Math.cos(tilt), z: Math.sin(tilt) * Math.sin(phi) },
+    { x: -Math.sin(tilt) * Math.cos(phi), y: -Math.cos(tilt), z: -Math.sin(tilt) * Math.sin(phi) }
+  ];
+  // Draw the beam pointing away from us (z < 0) first, so the nearer one sits on top.
+  for (const b of [...beams].sort((a, c) => a.z - c.z)) {
+    const bx = cx + b.x * len;
+    const by = cy - b.y * len;
+    const a = Math.atan2(by - cy, bx - cx);
+    const reach = Math.hypot(bx - cx, by - cy);
+    const alpha = b.z >= 0 ? 0.6 : 0.3;
+    const g = ctx.createLinearGradient(cx, cy, bx, by);
+    g.addColorStop(0, `rgba(140, 200, 255, ${alpha})`);
     g.addColorStop(1, "rgba(140, 200, 255, 0)");
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, 110, a - 0.12, a + 0.12);
+    ctx.arc(cx, cy, reach, a - 0.14, a + 0.14);
     ctx.closePath();
     ctx.fill();
   }
-  ctx.fillStyle = `rgba(255, 255, 255, ${0.6 + 0.4 * flash})`;
+  ctx.fillStyle = `rgba(255, 255, 255, ${0.7 + 0.3 * flash})`;
   ctx.beginPath();
-  ctx.arc(cx, cy, 7 + 4 * flash, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 6, 0, Math.PI * 2);
   ctx.fill();
-  // Earth, where the beam flashes past.
+  // Us, lighting up as the beam sweeps past.
+  if (flash > 0) {
+    ctx.fillStyle = `rgba(140, 200, 255, ${0.5 * flash})`;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 6 + 8 * flash, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.fillStyle = "#6fb5ff";
   ctx.beginPath();
-  ctx.arc(cx, cy + 96, 5, 0, Math.PI * 2);
+  ctx.arc(ex, ey, 4, 0, Math.PI * 2);
   ctx.fill();
   ctx.font = "500 11px system-ui, sans-serif";
-  ctx.textAlign = "center";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = INK;
+  ctx.fillText("us", ex + 9, ey);
   ctx.fillStyle = MUTED;
-  ctx.fillText("us", cx + 14, cy + 99);
-  ctx.fillText(slowed > 1 ? `Drawn ${slowed.toLocaleString("en-US")} times slower than it spins` : "Drawn at the real speed", cx, INSET_H - 6);
+  ctx.fillText("spin axis", cx - 58, cy - 92);
+  ctx.textAlign = "center";
+  ctx.fillText("Only one beam sweeps past us: one tick a turn", INSET_W / 2, INSET_H - 18);
+  ctx.fillText(slowed > 1 ? `Drawn ${slowed.toLocaleString("en-US")}× slower than it spins` : "Drawn at the real speed", INSET_W / 2, INSET_H - 5);
 }
-
 
 // ─── The hydrogen map ───────────────────────────────────────────────────────
 

@@ -303,7 +303,7 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
           const turns = tt / (P * slowed);
           const phase = turns - Math.floor(turns);
           const flash = playhead === null ? 0 : Math.max(0, 1 - Math.min(phase, 1 - phase) * 12);
-          drawPulsar(ictx, Math.PI / 2 + 2 * Math.PI * phase, flash, slowed);
+          drawPulsar(ictx, phase, flash, slowed);
         }
       }
     };
