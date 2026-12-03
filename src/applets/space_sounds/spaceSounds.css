@@ -97,3 +97,21 @@
 .space-sounds .ss-quiz-verdict.is-wrong {
   color: #ff9a7a;
 }
+
+/* "How is the sound played here": closed until asked for. */
+.space-sounds .ss-how summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(240, 238, 234, 0.55);
+}
+
+.space-sounds .ss-how summary:hover {
+  color: rgba(240, 238, 234, 0.85);
+}
+
+.space-sounds .ss-how p {
+  margin: 4px 0 0;
+}

@@ -568,9 +568,11 @@ export function SpaceSoundsCanvas({ host }: SpaceSoundsCanvasProps): JSX.Element
       <dl>
         <dt>Real</dt>
         <dd>{textOf(signal.real, options)}</dd>
-        <dt>You hear</dt>
-        <dd>{textOf(signal.heard, options)}</dd>
       </dl>
+      <details className="ss-how">
+        <summary>How is the sound played here</summary>
+        <p>{textOf(signal.heard, options)}</p>
+      </details>
     </div>
   );
 
